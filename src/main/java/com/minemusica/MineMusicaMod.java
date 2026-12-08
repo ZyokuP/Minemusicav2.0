@@ -8,6 +8,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -30,12 +31,19 @@ public class MineMusicaMod {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(MineMusicaNetwork::register);
-        LOGGER.info("MineMusica 1.21.1 Forge inicializado.");
+        LOGGER.info("MineMusica 1.2.0 (1.21.1 Forge) inicializado.");
     }
 
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         ServerAudioManager.init(event.getServer());
+    }
+
+    @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ServerAudioManager.syncHudToPlayer(player);
+        }
     }
 
     @SubscribeEvent

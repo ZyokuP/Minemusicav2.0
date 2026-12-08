@@ -36,7 +36,7 @@ public class ClientEvents {
         public static void onKeyInput(InputEvent.Key event) {
             if (OPEN_HUD_KEY.consumeClick() && Minecraft.getInstance().player != null) {
                 MineMusicaNetwork.CHANNEL.send(
-                        new MineMusicaNetwork.C2SAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_OPEN_REQUEST, "", 0, true, true, true),
+                        new MineMusicaNetwork.C2SAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_OPEN_REQUEST, "", "ALL", 0, true),
                         PacketDistributor.SERVER.noArg()
                 );
             }

@@ -1,6 +1,7 @@
 package com.minemusica.api;
 
 import com.minemusica.audio.ServerAudioManager;
+import com.minemusica.config.HudConfig;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -9,10 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * API publica de MineMusica para integracion con futuros mods (ej. Mod de Zonas).
- * Permite reproducir, detener y gestionar pistas por jugador o globalmente.
- */
 public final class MineMusicaAPI {
 
     private static final Map<UUID, String> PLAYER_ACTIVE_ZONES = new ConcurrentHashMap<>();
@@ -55,6 +52,10 @@ public final class MineMusicaAPI {
 
     public static List<String> getAvailableTracks() {
         return ServerAudioManager.listTracks();
+    }
+
+    public static HudConfig getCurrentHudConfig() {
+        return ServerAudioManager.getHudConfig().copy();
     }
 
     public static String formatTrackTitle(String fileName) {

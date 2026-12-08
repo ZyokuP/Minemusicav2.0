@@ -1,9 +1,11 @@
-# MineMusica (Forge 1.21.1)
+# MineMusica v1.2 (Forge 1.21.1)
 
-Mod de musica sincronizada para servidores y LAN en Minecraft 1.21.1 (Forge), listo para compilar automaticamente en GitHub Actions.
+Mod de musica sincronizada para servidores y LAN con **Editor Visual estilo Canva** en tiempo real.
 
-## Como compilar en GitHub (sin instalar nada en tu PC)
-1. Descomprime este archivo `.zip`.
-2. Sube **todo el contenido interno** (incluyendo la carpeta `.github`, `src`, `build.gradle`, `gradle.properties`, `settings.gradle`) a la raiz de un repositorio en GitHub.
-3. Ve a la pestana **Actions** de tu repositorio.
-4. Espera a que termine **Compilar MineMusica** (palomita verde) y descarga el archivo en **Artifacts -> minemusica-jar**.
+## Novedades v1.2
+- **Editor Visual estilo Canva (`✦ Editor Visual HUD`):**
+  - **Arrastrar y soltar (Drag & Drop):** Mueve la tarjeta de "Ahora estas escuchando" con el mouse a cualquier parte de la pantalla viendo el juego en vivo detras, con guias magneticas de centrado.
+  - **Botones de alineacion rapida y tamano:** Esquinas, centro superior y escalas `Peq`, `Med`, `Gran`.
+  - **Paleta visual de colores:** 12 cuadros de color clicables para Linea, Texto superior, Titulo y Fondo.
+  - **Selector visual de iconos:** Cuadricula con 12 iconos de Minecraft clicables, campo de ID libre e importacion de imagenes `.png`.
+  - **Sincronizacion en tiempo real:** Cada cambio se actualiza al instante para todos los jugadores.

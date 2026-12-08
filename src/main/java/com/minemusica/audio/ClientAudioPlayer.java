@@ -3,6 +3,9 @@ package com.minemusica.audio;
 import com.minemusica.MineMusicaMod;
 import com.minemusica.api.MineMusicaAPI;
 import com.minemusica.client.gui.NowPlayingHudOverlay;
+import com.minemusica.config.HudConfig;
+import javazoom.jl.decoder.JavaLayerException;
+import javazoom.jl.player.JavaSoundAudioDevice;
 import javazoom.jl.player.advanced.AdvancedPlayer;
 import net.minecraft.client.Minecraft;
 
@@ -22,10 +25,34 @@ public class ClientAudioPlayer {
     private static Clip activeClip;
     private static AdvancedPlayer activeMp3Player;
 
-    private static float currentVolume = 0.8f;
-    private static boolean showDiscHud = true;
-    private static boolean showSubtitles = true;
-    private static String currentTitle = "";
+    private static volatile float currentVolume = 0.8f;
+
+    /**
+     * Dispositivo de audio personalizado para JLayer que aplica el volumen en tiempo real
+     * directamente sobre las muestras PCM del MP3.
+     */
+    private static class VolumeAudioDevice extends JavaSoundAudioDevice {
+        @Override
+        protected void writeImpl(short[] samples, int offs, int len) throws JavaLayerException {
+            float vol = currentVolume;
+            if (vol <= 0.001f) {
+                short[] silence = new short[len];
+                super.writeImpl(silence, 0, len);
+                return;
+            }
+            if (vol < 0.999f) {
+                float gain = vol * vol;
+                short[] scaled = new short[len];
+                for (int i = 0; i < len; i++) {
+                    int val = Math.round(samples[offs + i] * gain);
+                    scaled[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, val));
+                }
+                super.writeImpl(scaled, 0, len);
+            } else {
+                super.writeImpl(samples, offs, len);
+            }
+        }
+    }
 
     private static Path getCacheDir() {
         Path dir = Minecraft.getInstance().gameDirectory.toPath().resolve("minemusica_cache");
@@ -56,14 +83,12 @@ public class ClientAudioPlayer {
         }
     }
 
-    public static void play(String fileName, float volume, boolean discHud, boolean subtitles, boolean loop) {
+    public static void play(String fileName, float volume, boolean loop, HudConfig hudConfig) {
         stop();
-        currentVolume = volume;
-        showDiscHud = discHud;
-        showSubtitles = subtitles;
-        currentTitle = MineMusicaAPI.formatTrackTitle(fileName);
-
-        NowPlayingHudOverlay.triggerNowPlaying(currentTitle, showDiscHud, showSubtitles);
+        currentVolume = Math.max(0.0f, Math.min(1.0f, volume));
+        String cleanTitle = MineMusicaAPI.formatTrackTitle(fileName);
+        NowPlayingHudOverlay.updateConfig(hudConfig);
+        NowPlayingHudOverlay.triggerNowPlaying(cleanTitle);
 
         Path file = getCacheDir().resolve(fileName);
         if (!Files.exists(file)) return;
@@ -90,7 +115,7 @@ public class ClientAudioPlayer {
 
     private static void playMp3(byte[] bytes) throws Exception {
         try (ByteArrayInputStream bais = new ByteArrayInputStream(bytes)) {
-            activeMp3Player = new AdvancedPlayer(bais);
+            activeMp3Player = new AdvancedPlayer(bais, new VolumeAudioDevice());
             activeMp3Player.play();
         }
     }
@@ -109,19 +134,20 @@ public class ClientAudioPlayer {
     }
 
     private static void applyClipVolume(Clip clip, float volume) {
-        if (clip != null && clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+        if (clip == null) return;
+        if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
             FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
             float dB = (volume <= 0.001f) ? gain.getMinimum() : (float) (20.0 * Math.log10(volume));
             gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), dB)));
+        } else if (clip.isControlSupported(FloatControl.Type.VOLUME)) {
+            FloatControl volCtrl = (FloatControl) clip.getControl(FloatControl.Type.VOLUME);
+            volCtrl.setValue(Math.max(volCtrl.getMinimum(), Math.min(volCtrl.getMaximum(), volume)));
         }
     }
 
-    public static void updateSettings(float volume, boolean discHud, boolean subtitles) {
-        currentVolume = volume;
-        showDiscHud = discHud;
-        showSubtitles = subtitles;
+    public static void updateVolume(float volume) {
+        currentVolume = Math.max(0.0f, Math.min(1.0f, volume));
         applyClipVolume(activeClip, currentVolume);
-        NowPlayingHudOverlay.updateVisibility(showDiscHud, showSubtitles);
     }
 
     public static void stop() {
@@ -140,8 +166,4 @@ public class ClientAudioPlayer {
         }
         NowPlayingHudOverlay.clear();
     }
-
-    public static float getCurrentVolume() { return currentVolume; }
-    public static boolean isShowDiscHud() { return showDiscHud; }
-    public static boolean isShowSubtitles() { return showSubtitles; }
 }
