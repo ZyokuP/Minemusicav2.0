@@ -1,0 +1,6 @@
+{
+  "key.categories.minemusica": "MineMusica",
+  "key.minemusica.open_hud": "Abrir Panel de Musica (Admin)",
+  "minemusica.now_playing": "Ahora estas escuchando",
+  "minemusica.no_permission": "Solo los administradores pueden usar el panel de MineMusica."
+}
