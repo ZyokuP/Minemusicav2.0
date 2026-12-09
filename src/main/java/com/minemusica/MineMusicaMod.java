@@ -31,7 +31,7 @@ public class MineMusicaMod {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(MineMusicaNetwork::register);
-        LOGGER.info("MineMusica 1.2.0 (1.21.1 Forge) inicializado.");
+        LOGGER.info("MineMusic v1.4.0 by ZyokuP initialized.");
     }
 
     @SubscribeEvent
@@ -49,14 +49,16 @@ public class MineMusicaMod {
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-        dispatcher.register(
-            Commands.literal("minemusica")
-                .requires(src -> src.hasPermission(2))
-                .executes(ctx -> {
-                    ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    MineMusicaNetwork.sendOpenGui(player);
-                    return 1;
-                })
-        );
+        for (String cmd : new String[]{"minemusic", "minemusica"}) {
+            dispatcher.register(
+                Commands.literal(cmd)
+                    .requires(src -> src.hasPermission(2))
+                    .executes(ctx -> {
+                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                        MineMusicaNetwork.sendOpenGui(player);
+                        return 1;
+                    })
+            );
+        }
     }
 }

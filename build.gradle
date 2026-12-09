@@ -14,8 +14,6 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-jarJar.enable()
-
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
@@ -44,10 +42,6 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-
-    // JLayer para decodificacion nativa de MP3 en Java
-    implementation 'javazoom:jlayer:1.0.1'
-    jarJar(group: 'javazoom', name: 'jlayer', version: '[1.0.1,2.0)')
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -82,10 +76,6 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Vendor'   : mod_authors
         ])
     }
-}
-
-tasks.named('build').configure {
-    dependsOn tasks.named('jarJar')
 }
 
 tasks.withType(JavaCompile).configureEach {

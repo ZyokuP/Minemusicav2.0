@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.PacketDistributor;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -82,7 +83,7 @@ public class AdminMusicScreen extends Screen {
     private boolean snapCenterY = false;
 
     public AdminMusicScreen(List<String> tracks, List<String> onlinePlayers, float volume, String currentTrack, HudConfig config) {
-        super(Component.literal("MineMusica v1.3 - Panel de Administrador"));
+        super(Component.translatable("minemusic.gui.header"));
         this.tracks = tracks;
         this.targetOptions = new java.util.ArrayList<>();
         this.targetOptions.add("ALL");
@@ -101,7 +102,7 @@ public class AdminMusicScreen extends Screen {
 
     private String getTargetDisplayLabel() {
         String t = getSelectedTarget();
-        return "ALL".equals(t) ? "Para: Todos" : "Para: " + t;
+        return "ALL".equals(t) ? Component.translatable("minemusic.gui.target_all").getString() : Component.translatable("minemusic.gui.target_one", t).getString();
     }
 
     public boolean isEditingCanvas() {
@@ -124,13 +125,21 @@ public class AdminMusicScreen extends Screen {
     private void initMusicTab() {
         int rightX = panelX + 196;
 
-        // Boton destacado para abrir el Editor Visual estilo Canva
-        this.addRenderableWidget(Button.builder(Component.literal("✦ Editor Visual HUD"), b -> {
+        if (ModList.get().isLoaded("minehub")) {
+            this.addRenderableWidget(Button.builder(Component.translatable("minemusic.gui.hub_btn"), b -> {
+                if (this.minecraft != null && this.minecraft.player != null && this.minecraft.player.connection != null) {
+                    this.minecraft.setScreen(null);
+                    this.minecraft.player.connection.sendCommand("minehub");
+                }
+            }).bounds(panelX + panelW - 178, panelY + 4, 74, 16).build());
+        }
+
+        this.addRenderableWidget(Button.builder(Component.translatable("minemusic.gui.canva_btn"), b -> {
             activeTab = 1;
             init();
-        }).bounds(panelX + panelW - 134, panelY + 4, 126, 16).build());
+        }).bounds(panelX + panelW - 100, panelY + 4, 92, 16).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("+ Importar Audio"), b -> openAudioImporter())
+        this.addRenderableWidget(Button.builder(Component.translatable("minemusic.gui.import"), b -> openAudioImporter())
                 .bounds(panelX + 12, panelY + 34, 174, 20).build());
 
         int yOffset = panelY + 60;
@@ -147,10 +156,10 @@ public class AdminMusicScreen extends Screen {
             b.setMessage(Component.literal(getTargetDisplayLabel()));
         }).bounds(rightX, panelY + 34, 142, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("▶ Reproducir"), b -> sendAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_PLAY))
+        this.addRenderableWidget(Button.builder(Component.translatable("minemusic.gui.play"), b -> sendAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_PLAY))
                 .bounds(rightX, panelY + 58, 68, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("■ Detener"), b -> sendAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_STOP))
+        this.addRenderableWidget(Button.builder(Component.translatable("minemusic.gui.stop"), b -> sendAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_STOP))
                 .bounds(rightX + 74, panelY + 58, 68, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Vol -"), b -> {
@@ -183,7 +192,7 @@ public class AdminMusicScreen extends Screen {
         }).bounds(8, 8, 72, 18).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
-            hudConfig.headerText = "Ahora estas escuchando";
+            hudConfig.headerText = Component.translatable("minemusica.now_playing").getString();
             hudConfig.headerColor = 0xFFA1A1AA;
             hudConfig.titleColor = 0xFFFFFFFF;
             hudConfig.accentColor = 0xFF6366F1;
@@ -502,7 +511,7 @@ public class AdminMusicScreen extends Screen {
             graphics.fill(panelX, panelY, panelX + panelW, panelY + 24, 0xFF1E222D);
             graphics.fill(panelX, panelY + 24, panelX + panelW, panelY + 25, hudConfig.accentColor);
 
-            graphics.drawString(this.font, "MineMusica v1.3", panelX + 12, panelY + 8, 0xFFFFFFFF, true);
+            graphics.drawString(this.font, Component.translatable("minemusic.gui.header").getString(), panelX + 12, panelY + 8, 0xFFFFFFFF, true);
 
             int volPct = Math.round(volume * 100);
             graphics.drawString(this.font, "Volumen: " + volPct + "%", panelX + 196, panelY + 83, 0xFFA1A1AA, false);

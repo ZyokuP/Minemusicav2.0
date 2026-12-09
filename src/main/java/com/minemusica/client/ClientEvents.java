@@ -11,6 +11,7 @@ import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
@@ -35,6 +36,10 @@ public class ClientEvents {
         @SubscribeEvent
         public static void onKeyInput(InputEvent.Key event) {
             if (OPEN_HUD_KEY.consumeClick() && Minecraft.getInstance().player != null) {
+                // Yield default 'M' key to MineHub when MineHub is installed (unless user rebound MineMusic to another key!)
+                if (ModList.get().isLoaded("minehub") && OPEN_HUD_KEY.getKey().getValue() == GLFW.GLFW_KEY_M) {
+                    return;
+                }
                 MineMusicaNetwork.CHANNEL.send(
                         new MineMusicaNetwork.C2SAdminAction(MineMusicaNetwork.C2SAdminAction.ACTION_OPEN_REQUEST, "", "ALL", 0, true),
                         PacketDistributor.SERVER.noArg()

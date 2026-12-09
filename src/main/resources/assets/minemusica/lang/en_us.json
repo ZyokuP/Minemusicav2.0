@@ -1,6 +1,19 @@
 {
-  "key.categories.minemusica": "MineMusica",
-  "key.minemusica.open_hud": "Open Music Panel (Admin)",
+  "key.categories.minemusica": "MineMusic (by ZyokuP)",
+  "key.minemusica.open_hud": "Open MineMusic Panel",
   "minemusica.now_playing": "Now Playing",
-  "minemusica.no_permission": "Only administrators can use the MineMusica panel."
+  "minemusica.no_permission": "Only administrators can use the MineMusic panel.",
+  "minemusic.gui.header": "MineMusic v1.4  •  by ZyokuP",
+  "minemusic.gui.hub_btn": "← MineHub",
+  "minemusic.gui.canva_btn": "✦ Canva HUD",
+  "minemusic.gui.import": "+ Import Audio",
+  "minemusic.gui.play": "▶ Play",
+  "minemusic.gui.stop": "■ Stop",
+  "minemusic.gui.target_all": "Target: All",
+  "minemusic.gui.target_one": "Target: %s",
+  "minemusic.gui.hud_toggle": "Players HUD: %s",
+  "minemusic.gui.loop": "Loop: %s",
+  "minemusic.gui.vol": "Volume: %s%%",
+  "minemusic.gui.selected": "Track: %s",
+  "minemusic.gui.none": "None"
 }

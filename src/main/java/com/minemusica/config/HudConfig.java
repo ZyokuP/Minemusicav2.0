@@ -4,7 +4,7 @@ import net.minecraft.network.FriendlyByteBuf;
 
 public class HudConfig {
     public boolean showHud = true;
-    public String headerText = "Ahora estas escuchando";
+    public String headerText = "Now Playing";
     public int headerColor = 0xFFA1A1AA;
     public int titleColor = 0xFFFFFFFF;
     public int accentColor = 0xFF6366F1;
